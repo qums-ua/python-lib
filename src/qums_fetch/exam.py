@@ -14,6 +14,21 @@ class Exam:
 
     def _clear_cache(self) -> None:
         self._internal_marks: list[Row] | None = None
+        self._summary: list[Row] | None = None
+
+    @property
+    def summary(self) -> list[Row]:
+        if self._summary is None:
+            return self.get_summary()
+        return self._summary
+
+    def get_summary(self) -> list[Row]:
+        details = self._client.student._ensure_details()
+        response = self._client._post(
+            "Web_StudentAcademic/GetStudentExamSummary", {"regid": details["RegID"]}
+        )
+        self._summary = read_rows(response, "ExamSummary")
+        return self._summary
 
     @property
     def internal_marks(self) -> list[Row]:

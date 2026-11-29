@@ -8,6 +8,32 @@ from qums_fetch.client import BASE_URL
 INTERNAL_MARKS_URL = f"{BASE_URL}/Web_Exam/GetStudentInternalMarks"
 
 
+def test_exam_summary_decodes_summary_field_and_can_be_refreshed(post: Mock, records):
+    details = records(state=[{"RegID": 4}])
+    summary = [{"YearSem": "1", "SGPA": 8.5, "Result": "PASS"}]
+    post.side_effect = [
+        details,
+        details,
+        records(ExamSummary=summary, Fee=[]),
+        details,
+        records(ExamSummary=[], Fee=[]),
+    ]
+    client = Client("user", "pass", cookies={"session": "active"})
+
+    assert client.exam.summary == summary
+    assert client.exam.summary == summary
+    assert post.call_count == 3
+    assert (
+        post.call_args.args[0]
+        == f"{BASE_URL}/Web_StudentAcademic/GetStudentExamSummary"
+    )
+    assert post.call_args.kwargs["data"] == {"regid": 4}
+
+    assert client.exam.get_summary() == []
+    assert client.exam.summary == []
+    assert post.call_count == 5
+
+
 @pytest.mark.parametrize(
     "marks",
     [[], [{"SubjectCode": "CS101", "Marks": "18", "MaxMark": "20"}]],
