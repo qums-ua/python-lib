@@ -1,3 +1,7 @@
+import pytest
+
+from qums_fetch import Client
+
 REQUIRED_KEYS = [
     "Subject",
     "SubjectCode",
@@ -14,22 +18,19 @@ REQUIRED_KEYS = [
 ]
 
 
-def test_has_required_keys(client):
-    sem = client.attendance.semester
-    assert isinstance(sem, list)
-    assert len(sem) >= 1
+def test_semester_attendance_structure(client: Client):
+    attendance = client.attendance.semester
+    assert isinstance(attendance, list)
+    if not attendance:
+        pytest.skip("No attendance records for this semester.")
 
-    entry = sem[0]
-    assert isinstance(entry, dict)
-    for key in REQUIRED_KEYS:
-        assert key in entry, f"Missing key: {key}"
-
-
-def test_field_types(client):
-    entry = client.attendance.semester[0]
-    assert isinstance(entry["Subject"], str)
-    assert isinstance(entry["SubjectCode"], str)
-    assert isinstance(entry["TotalLecture"], int)
-    assert isinstance(entry["TotalPresent"], int)
-    assert isinstance(entry["Percentage"], (int, float))
-    assert 0 <= entry["Percentage"] <= 100
+    for entry in attendance:
+        assert isinstance(entry, dict)
+        for key in REQUIRED_KEYS:
+            assert key in entry, f"Missing key: {key}"
+        assert isinstance(entry["Subject"], str)
+        assert isinstance(entry["SubjectCode"], str)
+        assert isinstance(entry["TotalLecture"], int)
+        assert isinstance(entry["TotalPresent"], int)
+        assert isinstance(entry["Percentage"], (int, float))
+        assert 0 <= entry["Percentage"] <= 100

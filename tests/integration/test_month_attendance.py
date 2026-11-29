@@ -1,26 +1,32 @@
 import pytest
 
+from qums_fetch import Client
 
-def test_overview_structure(client):
+REQUIRED_OVERVIEW_KEYS = ["Total", "Present", "Absent", "Percet"]
+
+
+def test_month_attendance_overview_structure(client: Client):
     month_att = client.attendance.month
     assert isinstance(month_att, dict)
     assert "overview" in month_att
     assert "details" in month_att
 
     overview = month_att["overview"]
-    required_keys = ["Total", "Present", "Absent", "Percet"]
-    for key in required_keys:
+    assert isinstance(overview, dict)
+    for key in REQUIRED_OVERVIEW_KEYS:
         assert key in overview, f"Missing overview key: {key}"
     assert isinstance(overview["Total"], str)
+    assert isinstance(overview["Percet"], str)
     assert "%" in overview["Percet"]
 
 
-def test_details_structure(client):
+def test_month_attendance_details_structure(client: Client):
     details = client.attendance.month["details"]
     assert isinstance(details, list)
+    if not details:
+        pytest.skip("No attendance details for this month.")
 
-    if len(details) == 0:
-        pytest.skip("No attendance details for this month (holiday/break)")
-
-    entry = details[0]
-    assert "Subject" in entry
+    for entry in details:
+        assert isinstance(entry, dict)
+        assert "Subject" in entry, "Missing key: Subject"
+        assert isinstance(entry["Subject"], str)

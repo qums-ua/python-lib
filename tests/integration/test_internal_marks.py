@@ -21,3 +21,8 @@ def test_internal_marks_response_structure(client: Client):
         assert isinstance(record, dict)
         for key in REQUIRED_KEYS:
             assert key in record, f"Missing key: {key}"
+        assert isinstance(record["SubjectCode"], str)
+        assert isinstance(record["Subject"], str)
+        assert isinstance(record["SubPaper"], str)
+        assert isinstance(record["Marks"], str)
+        assert isinstance(record["MaxMark"], str)
