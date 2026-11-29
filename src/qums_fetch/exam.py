@@ -22,7 +22,6 @@ class Exam:
         return self._internal_marks
 
     def get_internal_marks(self, sem: int | None = None) -> list[Row]:
-        """Fetch parsed internal marks for the current or specified semester."""
         if sem is None:
             details = self._client.student._ensure_details()
             year_sem = details.get("YearSem")

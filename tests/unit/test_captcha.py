@@ -12,7 +12,6 @@ def _image_bytes(image: Image.Image) -> bytes:
 
 
 def _text_like_image() -> bytes:
-    """White canvas with a black bar — non-blank after thresholding."""
     img = Image.new("RGB", (100, 30), "white")
     for x in range(10, 90):
         for y in range(10, 20):

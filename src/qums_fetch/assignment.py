@@ -91,7 +91,6 @@ class Assignment:
         return document, row
 
     def upload(self, assignment_detail_id: int, file_path: str | Path) -> Response:
-        """Submit a file and return the response after QUMS confirms success."""
         path = Path(file_path)
         content_type = guess_file_type(path)[0] or "application/octet-stream"
 
