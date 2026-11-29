@@ -1,11 +1,34 @@
 from unittest.mock import Mock
 
 import pytest
+import requests
 
 from qums_fetch import Client
 from qums_fetch.client import BASE_URL
 
 INTERNAL_MARKS_URL = f"{BASE_URL}/Web_Exam/GetStudentInternalMarks"
+
+
+def test_download_marksheet_uses_viewer_export_url(
+    post: Mock, monkeypatch: pytest.MonkeyPatch, records, response
+):
+    details = records(state=[{"RegID": 4}])
+    post.side_effect = [details, details, response('{"msg":"OK","data":1}')]
+    viewer_html = (
+        r'<script>var config = {"ExportUrlBase":"/Reserved.ReportViewerWebControl.axd?'
+        r'ControlID=abc\u0026OpType=Export\u0026Format="};</script>'
+    )
+    get = Mock(side_effect=[response(viewer_html), response("%PDF-1.7\n")])
+    monkeypatch.setattr(requests.Session, "get", get)
+    client = Client("user", "pass", cookies={"session": "active"})
+
+    assert client.exam.download_marksheet(sem=4) == b"%PDF-1.7\n"
+    assert post.call_args.args[0] == f"{BASE_URL}/Web_StudentAcademic/FillMarksheet"
+    assert post.call_args.kwargs["data"] == {"regid": 4, "yearsem": 4}
+    assert [call.args[0] for call in get.call_args_list] == [
+        f"{BASE_URL}/Reports/SMSReportViewer.aspx",
+        f"{BASE_URL}/Reserved.ReportViewerWebControl.axd?ControlID=abc&OpType=Export&Format=PDF",
+    ]
 
 
 def test_exam_summary_decodes_summary_field_and_can_be_refreshed(post: Mock, records):
