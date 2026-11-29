@@ -1,3 +1,6 @@
+import json
+import re
+from threading import Lock
 from typing import TYPE_CHECKING
 
 from ._internal.responses import Row, read_rows
@@ -10,6 +13,7 @@ if TYPE_CHECKING:
 class Exam:
     def __init__(self, client: Client):
         self._client = client
+        self._marksheet_lock = Lock()
         self._clear_cache()
 
     def _clear_cache(self) -> None:
@@ -29,6 +33,54 @@ class Exam:
         )
         self._summary = read_rows(response, "ExamSummary")
         return self._summary
+
+    def download_marksheet(self, sem: int) -> bytes:
+        if type(sem) is not int or sem < 1:
+            raise ValueError("Semester must be a positive integer.")
+
+        with self._marksheet_lock:
+            details = self._client.student._ensure_details()
+            response = self._client._post(
+                "Web_StudentAcademic/FillMarksheet",
+                {"regid": details["RegID"], "yearsem": sem},
+                timeout=60,
+            )
+            try:
+                result = response.json()
+            except ValueError as exc:
+                raise InvalidResponseError(
+                    "Could not decode the marksheet response."
+                ) from exc
+            if (
+                not isinstance(result, dict)
+                or result.get("msg") != "OK"
+                or result.get("data") != 1
+            ):
+                raise InvalidResponseError(
+                    f"QUMS could not prepare a marksheet for semester {sem}."
+                )
+
+            viewer = self._client._get("Reports/SMSReportViewer.aspx", timeout=60)
+            export = re.search(
+                r'"ExportUrlBase"\s*:\s*("(?:[^"\\]|\\.)*")', viewer.text
+            )
+            if viewer.status_code != 200 or export is None:
+                raise InvalidResponseError("Could not find the marksheet export URL.")
+            try:
+                export_url = json.loads(export[1])
+            except ValueError as exc:
+                raise InvalidResponseError(
+                    "Could not decode the marksheet export URL."
+                ) from exc
+            if not export_url.startswith(
+                "/Reserved.ReportViewerWebControl.axd?"
+            ) or not export_url.endswith("&Format="):
+                raise InvalidResponseError("Unexpected marksheet export URL.")
+
+            pdf = self._client._get(f"{export_url[1:]}PDF", timeout=60)
+            if pdf.status_code != 200 or not pdf.content.startswith(b"%PDF-"):
+                raise InvalidResponseError("QUMS did not return a marksheet PDF.")
+            return pdf.content
 
     @property
     def internal_marks(self) -> list[Row]:

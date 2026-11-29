@@ -22,6 +22,7 @@
 | `Web_StudentAcademic/GetMonthRegister`         | Get monthly attendance                     |   ✅   |
 | `Web_StudentAcademic/GetYearSemWiseAttendance` | Get semester attendance                    |   ✅   |
 | `Web_StudentAcademic/GetStudentExamSummary`    | Get exam results                           |   ✅   |
+| `Web_StudentAcademic/FillMarksheet`            | Download marksheet pdf                     |   ✅   |
 | `Web_StudentAcademic/GetAllScholarshipDetail`  | Get scholarship details                    |   🕑   |
 | `Web_StudentAcademic/GetLectureTodayStudent`   | Get today's lecture                        |   🕑   |
 | `Web_StudentAcademic/GetAllDueDates`           | Get pending dues                           |   🕑   |

@@ -149,6 +149,16 @@ class Client:
     def get_cookies(self) -> dict[str, str | None]:
         return self._session.cookies.get_dict()
 
+    def _get(self, path: str, *, timeout: int = 15) -> requests.Response:
+        response = self._session.get(
+            f"{BASE_URL}/{path}", timeout=timeout, allow_redirects=False
+        )
+        logger.info(
+            "GET [%d] %s/%s", response.status_code, BASE_URL, path.partition("?")[0]
+        )
+        response.raise_for_status()
+        return response
+
     def _post(
         self,
         path: str,
