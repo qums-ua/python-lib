@@ -34,4 +34,4 @@
 | `Web_Teaching/GetUploadedAssignmentDocument`   | Download uploaded assignment               |   ✅   |
 | `Web_Teaching/UploadStudentAssignment`         | Upload assignment                          |   ✅   |
 | `Web_StudentAcademic/GetStudentSubject`        | Get subject details                        |   🕑   |
-| `Web_Exam/GetStudentInternalMarks`             | Get midsem marks                           |   🕑   |
+| `Web_Exam/GetStudentInternalMarks`             | Get midsem marks                           |   ✅   |

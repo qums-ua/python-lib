@@ -15,6 +15,7 @@ from ._internal.responses import Row
 from .assignment import Assignment
 from .attendance import Attendance
 from .captcha import CaptchaSolver
+from .exam import Exam
 from .exceptions import (
     BlankCaptchaError,
     CredentialsError,
@@ -59,6 +60,7 @@ class Client:
         self.student = Student(self)
         self.attendance = Attendance(self)
         self.assignment = Assignment(self)
+        self.exam = Exam(self)
 
         if cookies:
             for name, value in cookies.items():
@@ -74,6 +76,7 @@ class Client:
         self.student._clear_cache()
         self.attendance._clear_cache()
         self.assignment._clear_cache()
+        self.exam._clear_cache()
 
     def _ensure_session(self) -> Row | None:
         if self._logged_in:
